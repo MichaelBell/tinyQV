@@ -22,7 +22,7 @@ module tinyqv_scratch #(parameter ADDR_BITS=9) (
 
     wire write_enable_n;
     wire [7:0] write_bit_enable_n;
-    wire [7:0] data_from_read;
+    reg [7:0] data_from_read;
     wire [1:0] byte_in_word;
 
     /* verilator lint_off PINMISSING */
@@ -36,20 +36,79 @@ module tinyqv_scratch #(parameter ADDR_BITS=9) (
         .CEN(cen),
         .GWEN(write_enable_n),
         .WEN(write_bit_enable_n),
-        .A({data_addr[ADDR_BITS-2:2], byte_in_word}),
+        .A({data_addr[7:2], byte_in_word}),
         .D({data_in, data_in}),
         .Q(data_from_read)
     );
-    `else
+    `elsif SLOT_0P5X1
     gf180mcu_ocd_ip_sram__sram512x8m8wm1 i_sram (
         .CLK(clk),
         .CEN(cen),
         .GWEN(write_enable_n),
         .WEN(write_bit_enable_n),
-        .A({data_addr[ADDR_BITS-1:2], byte_in_word}),
+        .A({data_addr[8:2], byte_in_word}),
         .D({data_in, data_in}),
         .Q(data_from_read)
     );
+    `else
+    wire write_enable1_n;
+    wire [2:0] write_enable0_n;
+    wire [7:0] data_from_read1;
+    wire [7:0] data_from_read0 [0:2];
+
+    gf180mcu_ocd_ip_sram__sram512x8m8wm1 i_sram (
+        .CLK(clk),
+        .CEN(cen),
+        .GWEN(write_enable1_n),
+        .WEN(write_bit_enable_n),
+        .A({data_addr[8:2], byte_in_word}),
+        .D({data_in, data_in}),
+        .Q(data_from_read1)
+    );
+
+    gf180mcu_ocd_ip_sram__sram1024x8m8wm1 i_sram00 (
+        .CLK(clk),
+        .CEN(cen),
+        .GWEN(write_enable0_n[0]),
+        .WEN(write_bit_enable_n),
+        .A({data_addr[9:2], byte_in_word}),
+        .D({data_in, data_in}),
+        .Q(data_from_read0[0])
+    );
+    gf180mcu_ocd_ip_sram__sram1024x8m8wm1 i_sram01 (
+        .CLK(clk),
+        .CEN(cen),
+        .GWEN(write_enable0_n[1]),
+        .WEN(write_bit_enable_n),
+        .A({data_addr[9:2], byte_in_word}),
+        .D({data_in, data_in}),
+        .Q(data_from_read0[1])
+    );
+    gf180mcu_ocd_ip_sram__sram1024x8m8wm1 i_sram02 (
+        .CLK(clk),
+        .CEN(cen),
+        .GWEN(write_enable0_n[2]),
+        .WEN(write_bit_enable_n),
+        .A({data_addr[9:2], byte_in_word}),
+        .D({data_in, data_in}),
+        .Q(data_from_read0[2])
+    );
+
+    always @(*) begin
+        case (data_addr[11:10])
+            2'b00: data_from_read = data_from_read0[0];
+            2'b01: data_from_read = data_from_read0[1];
+            2'b10: data_from_read = data_from_read0[2];
+            2'b11: data_from_read = data_from_read1;
+            default: data_from_read = 0;
+        endcase
+    end
+
+    assign write_enable1_n = write_enable_n || data_addr[11:10] != 2'b11;
+    assign write_enable0_n[0] = write_enable_n || data_addr[11:10] != 2'b00;
+    assign write_enable0_n[1] = write_enable_n || data_addr[11:10] != 2'b01;
+    assign write_enable0_n[2] = write_enable_n || data_addr[11:10] != 2'b10;
+
     `endif
     /* verilator lint_on PINMISSING */
 
