@@ -454,4 +454,6 @@ module qspi_controller (
     end
     `endif
 
+`undef max
+
 endmodule
