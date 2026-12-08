@@ -17,6 +17,7 @@ module mul_verify #(parameter B_BITS=`B_BITS) (
         counter <= counter + 4;
     end
 
+    wire [3:0] d_out;
     always @(posedge clk) begin
         d[counter[4:0] +:4] <= d_out;
         if (counter == 6'b111100) begin
@@ -26,7 +27,6 @@ module mul_verify #(parameter B_BITS=`B_BITS) (
         end
     end
 
-    wire [3:0] d_out;
     tinyqv_mul #(.B_BITS(B_BITS)) i_mul(
         clk,
         a[counter[4:0] +:4] & {4{counter[5]}},
