@@ -18,6 +18,7 @@ module shift_verify (
         counter <= counter + 4;
     end
 
+    wire [3:0] d_out;
     always @(posedge clk) begin
         d[counter +:4] <= d_out;
         if (counter == 5'b11100) begin
@@ -27,7 +28,6 @@ module shift_verify (
         end
     end
 
-    wire [3:0] d_out;
     tinyqv_shifter i_shift(
         op[3:2],
         counter[4:2],

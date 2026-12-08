@@ -106,15 +106,20 @@ module qspi_controller (
 
     reg [1:0] read_cycles_count;
 
+    reg extra_flash_sel_delay;
     reg last_ram_a_sel;
     reg last_ram_b_sel;
+    reg last_flash_sel;
     wire ram_a_block = (last_ram_a_sel == 0) && addr_in[24:23] == 2'b10;
     wire ram_b_block = (last_ram_b_sel == 0) && addr_in[24:23] == 2'b11;
+    wire flash_block = (last_flash_sel == 0) && addr_in[24] == 1'b0 && extra_flash_sel_delay;
+    wire delay_start = ram_a_block || ram_b_block || flash_block;
 
     always @(posedge clk) begin
         if (!rstn) begin
             delay_cycles_cfg <= spi_data_in[1:0];
             spi_clk_use_neg <= spi_data_in[2];
+            extra_flash_sel_delay <= spi_data_in[3];
         end
     end
 
@@ -138,7 +143,7 @@ module qspi_controller (
             data_ready <= 0;
             data_req <= 0;
             if (fsm_state == FSM_IDLE) begin
-                if ((start_read || start_write) && !ram_a_block && !ram_b_block) begin
+                if ((start_read || start_write) && !delay_start) begin
                     fsm_state <= addr_in[24] ? FSM_CMD : FSM_ADDR;
                     is_writing <= !start_read && addr_in[24];  // Only writes to RAM supported.
                     nibbles_remaining <= addr_in[24] ? 2-1 : 6-1;
@@ -275,9 +280,11 @@ module qspi_controller (
         if (!rstn) begin
             last_ram_a_sel <= 1;
             last_ram_b_sel <= 1;
+            last_flash_sel <= 1;
         end else begin
             last_ram_a_sel <= spi_ram_a_select;
             last_ram_b_sel <= spi_ram_b_select;
+            last_flash_sel <= spi_flash_select;
         end
     end
 
@@ -321,6 +328,9 @@ module qspi_controller (
         if (f_past_valid == 2'b11) begin
             assert(!(!spi_ram_a_select && $past(spi_ram_a_select) && $past(!spi_ram_a_select, 2)));
             assert(!(!spi_ram_b_select && $past(spi_ram_b_select) && $past(!spi_ram_b_select, 2)));
+
+            // Flash as well if extra_flash_sel_delay is enabled
+            assert(!(!spi_flash_select && $past(spi_flash_select) && $past(!spi_flash_select, 2)) || !extra_flash_sel_delay);
         end
 
         // Starting works
@@ -328,7 +338,8 @@ module qspi_controller (
         if (start_write) assume(addr_in[24]);
         if (f_past_valid && $past(rstn && !busy && (start_read || start_write) && !stop_txn)) begin
             if (($past(addr_in[24:23] == 2'b10) && $past(!spi_ram_a_select, 2)) ||
-                ($past(addr_in[24:23] == 2'b11) && $past(!spi_ram_b_select, 2))) begin
+                ($past(addr_in[24:23] == 2'b11) && $past(!spi_ram_b_select, 2)) ||
+                ($past(addr_in[24] == 1'b0) && extra_flash_sel_delay && $past(!spi_flash_select, 2))) begin
                 assert(!busy);
             end else begin
                 assert(busy);

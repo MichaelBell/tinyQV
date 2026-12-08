@@ -24,6 +24,11 @@ module alu_verify (
         counter <= counter + 4;
     end
 
+    wire cy_in = (counter == 0) ? (op[1] || op[3]) : cy;
+    wire cmp_in = (counter == 0) ? 1'b1 : cmp;
+    wire cy_out;
+    wire cmp_out;
+    wire [3:0] d_out;
     always @(posedge clk) begin
         d[counter +:4] <= d_out;
         cy <= cy_out;
@@ -35,11 +40,6 @@ module alu_verify (
         end
     end
 
-    wire cy_in = (counter == 0) ? (op[1] || op[3]) : cy;
-    wire cmp_in = (counter == 0) ? 1'b1 : cmp;
-    wire cy_out;
-    wire cmp_out;
-    wire [3:0] d_out;
     tinyqv_alu i_alu(
         op,
         a[counter +:4],
