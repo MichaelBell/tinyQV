@@ -6,7 +6,7 @@
 `default_nettype none
 
 // TinyQV CPU and QSPI memory controller wrapper
-module tinyQV (
+module tinyQV #(parameter NUM_INTERRUPTS=4) (
     input clk,
     input rstn,
 
@@ -21,7 +21,7 @@ module tinyQV (
     input  [31:0] data_in,
 
     // Interrupt requests: Bottom 2 bits trigger on rising edge, next two are a status
-    input   [9:0] interrupt_req,
+    input   [NUM_INTERRUPTS-1:0] interrupt_req,
     input         time_pulse,
 
     // External SPI interface
@@ -91,7 +91,7 @@ module tinyQV (
   reg rst_reg_n;
   always @(posedge clk) rst_reg_n <= rstn;
 
-  tinyqv_cpu cpu(
+  tinyqv_cpu #(.NUM_INTERRUPTS(NUM_INTERRUPTS)) cpu(
         .clk(clk),
         .rstn(rst_reg_n),
 

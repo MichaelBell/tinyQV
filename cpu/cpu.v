@@ -5,9 +5,12 @@
 
 `default_nettype none
 
+`ifndef NO_SCRATCH
+// Don't use scratch by default.  Currently only supported on FPGA and gf180.
 `define NO_SCRATCH
+`endif
 
-module tinyqv_cpu #(parameter NUM_REGS=16, parameter REG_ADDR_BITS=4) (
+module tinyqv_cpu #(parameter NUM_REGS=16, parameter REG_ADDR_BITS=4, parameter NUM_INTERRUPTS=4) (
     input clk,
     input rstn,
 
@@ -20,7 +23,7 @@ module tinyqv_cpu #(parameter NUM_REGS=16, parameter REG_ADDR_BITS=4) (
     input  [15:0] instr_data_in,
     input         instr_ready,
 
-    input  [9:0]  interrupt_req,
+    input  [NUM_INTERRUPTS-1:0]  interrupt_req,
 
     output reg [27:0] data_addr,
     output reg [1:0]  data_write_n, // 11 = no write, 00 = 8-bits, 01 = 16-bits, 10 = 32-bits
@@ -330,7 +333,7 @@ module tinyqv_cpu #(parameter NUM_REGS=16, parameter REG_ADDR_BITS=4) (
             was_early_branch <= early_branch && !branch;
     end
 
-    tinyqv_core #(.REG_ADDR_BITS(REG_ADDR_BITS), .NUM_REGS(NUM_REGS))  i_core(
+    tinyqv_core #(.REG_ADDR_BITS(REG_ADDR_BITS), .NUM_REGS(NUM_REGS), .NUM_INTERRUPTS(NUM_INTERRUPTS))  i_core(
         .clk(clk),
         .rstn(rstn),
         
