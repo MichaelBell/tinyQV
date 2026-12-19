@@ -9,7 +9,7 @@ from core_instr import *
 
 @cocotb.test()
 async def test_load(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -43,7 +43,7 @@ async def test_load(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 4
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == op[1]
         
@@ -77,7 +77,7 @@ async def test_load(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == 0b010
         
@@ -112,7 +112,7 @@ async def test_load(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == 0b010
         
@@ -152,7 +152,7 @@ async def test_load(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 4
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == 2
         
@@ -160,7 +160,7 @@ async def test_load(dut):
         assert dut.rd.value == reg
 
         assert dut.additional_mem_ops.value == op[1]
-        assert dut.mem_op_increment_reg == 1
+        assert dut.mem_op_increment_reg.value == 1
 
 
     def encode_lh(reg, base_reg, imm):
@@ -204,7 +204,7 @@ async def test_load(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == op[1]
         
@@ -215,7 +215,7 @@ async def test_load(dut):
 
 @cocotb.test()
 async def test_alu_imm(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -255,8 +255,8 @@ async def test_alu_imm(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 4
 
-        if op[2]: assert dut.imm.value.signed_integer == imm
-        else: assert dut.imm.value & 0x1F == imm
+        if op[2]: assert dut.imm.value.to_signed() == imm
+        else: assert dut.imm.value.to_unsigned() & 0x1F == imm
         assert dut.alu_op.value == op[1]
 
         assert dut.rs1.value == src_reg
@@ -295,7 +295,7 @@ async def test_alu_imm(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == imm
+        assert dut.imm.value.to_signed() == imm
         assert dut.alu_op.value == 0
 
         assert dut.rs1.value == 0
@@ -326,8 +326,8 @@ async def test_alu_imm(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        if op[2]: assert dut.imm.value.signed_integer == imm
-        else: assert dut.imm.value & 0x1F == imm
+        if op[2]: assert dut.imm.value.to_signed() == imm
+        else: assert dut.imm.value.to_unsigned() & 0x1F == imm
         assert dut.alu_op.value == op[1]
 
         assert dut.rs1.value == dest_reg
@@ -371,8 +371,8 @@ async def test_alu_imm(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        if op[2]: assert dut.imm.value.signed_integer == imm
-        else: assert dut.imm.value & 0x1F == imm
+        if op[2]: assert dut.imm.value.to_signed() == imm
+        else: assert dut.imm.value.to_unsigned() & 0x1F == imm
         assert dut.alu_op.value == op[1]
 
         assert dut.rs1.value == dest_reg
@@ -404,7 +404,7 @@ async def test_alu_imm(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == imm
+        assert dut.imm.value.to_signed() == imm
         assert dut.alu_op.value == 0
 
         assert dut.rs1.value == 2
@@ -436,7 +436,7 @@ async def test_alu_imm(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == imm
+        assert dut.imm.value.to_signed() == imm
         assert dut.alu_op.value == 0
 
         assert dut.rs1.value == 2
@@ -486,7 +486,7 @@ async def test_alu_imm(dut):
 
 @cocotb.test()
 async def test_alu_reg(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -651,7 +651,7 @@ async def test_alu_reg(dut):
 
 @cocotb.test()
 async def test_auipc(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -682,7 +682,7 @@ async def test_auipc(dut):
 
 @cocotb.test()
 async def test_store(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -714,7 +714,7 @@ async def test_store(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 4
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == op[1]
         
@@ -746,7 +746,7 @@ async def test_store(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == 0b010
         
@@ -780,7 +780,7 @@ async def test_store(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == 0b010
         
@@ -825,7 +825,7 @@ async def test_store(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 4
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == 2
         
@@ -833,7 +833,7 @@ async def test_store(dut):
         assert dut.rs2.value == reg
 
         assert dut.additional_mem_ops.value == op[1]
-        assert dut.mem_op_increment_reg == op[2]
+        assert dut.mem_op_increment_reg.value == op[2]
 
     def encode_sh(base_reg, reg, imm):
         scrambled = ((imm << (5 - 1)) & 0b100000)
@@ -871,7 +871,7 @@ async def test_store(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         assert dut.alu_op.value == 0  # ADD
         assert dut.mem_op.value == op[1]
         
@@ -880,7 +880,7 @@ async def test_store(dut):
 
 @cocotb.test()
 async def test_lui(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -939,7 +939,7 @@ async def test_lui(dut):
 
 @cocotb.test()
 async def test_branch(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -976,11 +976,11 @@ async def test_branch(dut):
         assert dut.instr_len.value == 4
 
         assert dut.alu_op.value == op[1]
-        assert dut.mem_op.value & 1 == op[2]
+        assert dut.mem_op.value.to_unsigned() & 1 == op[2]
 
         assert dut.rs1.value == src_reg
         assert dut.rs2.value == src_reg2
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
 
     def encode_cbeq(src_reg, offset, neq):
         scrambled = (((offset << (12 - 8)) & 0b1000000000000) |
@@ -1014,15 +1014,15 @@ async def test_branch(dut):
         assert dut.instr_len.value == 2
 
         assert dut.alu_op.value == 0b0100
-        assert dut.mem_op.value & 1 == (1 if neq else 0)
+        assert dut.mem_op.value.to_unsigned() & 1 == (1 if neq else 0)
 
         assert dut.rs1.value == src_reg
         assert dut.rs2.value == 0
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
 
 @cocotb.test()
 async def test_jalr(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -1047,7 +1047,7 @@ async def test_jalr(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 4
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
         
         assert dut.rs1.value == reg
         assert dut.rd.value == dest_reg
@@ -1077,7 +1077,7 @@ async def test_jalr(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == 0
+        assert dut.imm.value.to_signed() == 0
         
         assert dut.rs1.value == reg
         assert dut.rd.value == dest_reg
@@ -1085,7 +1085,7 @@ async def test_jalr(dut):
 
 @cocotb.test()
 async def test_jal(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -1109,7 +1109,7 @@ async def test_jal(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 4
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
 
         assert dut.rd.value == dest_reg
 
@@ -1146,13 +1146,13 @@ async def test_jal(dut):
         assert dut.is_system.value == 0
         assert dut.instr_len.value == 2
 
-        assert dut.imm.value.signed_integer == offset
+        assert dut.imm.value.to_signed() == offset
 
         assert dut.rd.value == dest_reg        
 
 @cocotb.test()
 async def test_system(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)

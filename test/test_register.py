@@ -6,7 +6,7 @@ from cocotb.triggers import Timer, ClockCycles
 
 @cocotb.test()
 async def test_registers(reg):
-    clock = Clock(reg.clk, 4, units="ns")
+    clock = Clock(reg.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     reg.rstn.value = 0
     await ClockCycles(reg.clk, 2)

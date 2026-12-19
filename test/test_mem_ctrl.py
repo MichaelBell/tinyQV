@@ -3,7 +3,6 @@ import random
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import Timer, ClockCycles
-from cocotb.binary import BinaryValue
 
 select = None
 
@@ -156,7 +155,7 @@ async def start_data_write(dut, data, len_code, delay_start, data_continue=False
         assert dut.spi_clk_out.value == 0
 
 async def reset(dut, latency=1):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 1
     await ClockCycles(dut.clk, 2)
@@ -199,7 +198,7 @@ async def test_data_read(dut):
             assert dut.data_ready.value == (1 if i == 2 * read_len - 1 else 0)
 
         # Need to only read the valid bits
-        bits_out = dut.data_from_read.value.binstr
+        bits_out = str(dut.data_from_read.value)
         bits_out = bits_out[32 - 8 * read_len:]
         format_str = "{:" + "0{}b".format(8 * read_len) + "}"
         assert bits_out == format_str.format(data)

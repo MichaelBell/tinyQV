@@ -12,7 +12,7 @@ from core_instr import *
 
 @cocotb.test()
 async def test_load_store(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     dut.load_data_ready.value = 0
@@ -30,19 +30,19 @@ async def test_load_store(dut):
         offset = random.randint(-2048, 2047)
         val = random.randint(0, 0xFFFFFFFF)
         dut.instr.value = InstructionLW(reg, x3, offset).encode()
-        dut.data_in.value.assign("X")
+        dut.data_in.value = "X"*32
 
         await ClockCycles(dut.clk, 8)
         assert dut.instr_complete.value == 0
         assert dut.address_ready.value == 1
-        assert dut.addr_out.value.signed_integer == offset + 0x1000400
+        assert dut.addr_out.value.to_signed() == offset + 0x1000400
         await ClockCycles(dut.clk, 8)
         dut.load_data_ready.value = 1
         dut.data_in.value = val
         await ClockCycles(dut.clk, 8)
         assert dut.instr_complete.value == 1
         dut.load_data_ready.value = 0
-        dut.data_in.value.assign("X")
+        dut.data_in.value = "X"*32
 
         op = random.choice(ops)
         dut.instr.value = op[0](x3, reg, offset).encode()
@@ -50,7 +50,7 @@ async def test_load_store(dut):
         await ClockCycles(dut.clk, 8)
         assert dut.instr_complete.value == 1
         assert dut.address_ready.value == 1
-        assert dut.addr_out.value.signed_integer == offset + 0x1000400
+        assert dut.addr_out.value.to_signed() == offset + 0x1000400
         assert dut.data_out.value == val & op[1]
 
 async def send_instr(dut, instr, cycles=0):
@@ -80,28 +80,28 @@ async def get_reg_value(dut, reg):
     await ClockCycles(dut.clk, 8)
     assert dut.instr_complete.value == 1
     assert dut.address_ready.value == 1
-    assert dut.addr_out.value.signed_integer == 0
+    assert dut.addr_out.value.to_signed() == 0
     return dut.data_out.value
 
 async def set_reg_value(dut, reg, val):
     offset = random.randint(-2048, 2047)
     dut.instr.value = InstructionLW(reg, x3, offset).encode()
-    dut.data_in.value.assign("X")
+    dut.data_in.value = "X"*32
 
     await ClockCycles(dut.clk, 8)
     assert dut.instr_complete.value == 0
     assert dut.address_ready.value == 1
-    assert dut.addr_out.value.signed_integer == offset + 0x1000400
+    assert dut.addr_out.value.to_signed() == offset + 0x1000400
     dut.load_data_ready.value = 1
     dut.data_in.value = val
     await ClockCycles(dut.clk, 8)
     assert dut.instr_complete.value == 1
     dut.load_data_ready.value = 0
-    dut.data_in.value.assign("X")
+    dut.data_in.value = "X"*32
 
 @cocotb.test()
 async def test_load(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     dut.load_data_ready.value = 0
@@ -122,11 +122,11 @@ async def test_load(dut):
         op = random.choice(ops)
         val = random.randint(-0x80000000, 0x7FFFFFFF)
         dut.instr.value = op[0](reg, x3, offset).encode()
-        dut.data_in.value.assign("X")
+        dut.data_in.value = "X"*32
         await ClockCycles(dut.clk, 8)
         assert dut.instr_complete.value == 0
         assert dut.address_ready.value == 1
-        assert dut.addr_out.value.signed_integer == offset + 0x1000400
+        assert dut.addr_out.value.to_signed() == offset + 0x1000400
         for cycle in range(random.randint(1, 20)):
             await ClockCycles(dut.clk, 8)
             assert dut.instr_complete.value == 0
@@ -151,12 +151,12 @@ async def test_load(dut):
 
         val = fix_hardcoded_reg_value(reg, val)
 
-        assert (await get_reg_value(dut, reg)).signed_integer == val
+        assert (await get_reg_value(dut, reg)).to_signed() == val
 
 
 @cocotb.test()
 async def test_add(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -186,7 +186,7 @@ async def test_add(dut):
 
 @cocotb.test()
 async def test_lui(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -199,7 +199,7 @@ async def test_lui(dut):
 
 @cocotb.test()
 async def test_auipc(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -213,7 +213,7 @@ async def test_auipc(dut):
 
 @cocotb.test()
 async def test_slt(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -227,7 +227,7 @@ async def test_slt(dut):
 
 @cocotb.test()
 async def test_czero(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -243,7 +243,7 @@ async def test_czero(dut):
 
 @cocotb.test()
 async def test_jal(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -261,7 +261,7 @@ async def test_jal(dut):
 
 @cocotb.test()
 async def test_jalr(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -287,7 +287,7 @@ async def test_jalr(dut):
 
 @cocotb.test()
 async def test_branch(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -340,8 +340,8 @@ async def test_branch(dut):
         a = fix_hardcoded_reg_value(r1, a)
         b = fix_hardcoded_reg_value(r2, b)
         if r1 == r2: a = b
-        #assert (await get_reg_value(dut, r1)).signed_integer == a
-        #assert (await get_reg_value(dut, r2)).signed_integer == b
+        #assert (await get_reg_value(dut, r1)).to_signed() == a
+        #assert (await get_reg_value(dut, r2)).to_signed() == b
         op = random.choice(ops)
         #print(a, b, op)
         await send_instr(dut, op[0](r1, r2, offset).encode())
@@ -365,7 +365,7 @@ async def test_branch(dut):
 
 @cocotb.test()
 async def test_trap(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -410,7 +410,7 @@ async def test_trap(dut):
 
 @cocotb.test()
 async def test_shift(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -464,7 +464,7 @@ async def test_shift(dut):
 
 @cocotb.test()
 async def test_multiply(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -526,7 +526,7 @@ ops = [
 
 @cocotb.test()
 async def test_random(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 2)
@@ -548,7 +548,7 @@ async def test_random(dut):
 
         if False:
             for i in range(16):
-                reg_value = (await get_reg_value(dut, i)).signed_integer
+                reg_value = (await get_reg_value(dut, i)).to_signed()
                 if debug: print("Reg {} is {}".format(i, reg_value))
                 assert reg_value == reg[i]
 
@@ -572,6 +572,6 @@ async def test_random(dut):
             #    assert await get_reg_value(dut, rd) == reg[rd] & 0xFFFFFFFF
 
         for i in range(16):
-            reg_value = (await get_reg_value(dut, i)).signed_integer
+            reg_value = (await get_reg_value(dut, i)).to_signed()
             if debug: print("Reg x{} = {} should be {}".format(i, reg_value, reg[i]))
             assert reg_value & 0xFFFFFFFF == reg[i] & 0xFFFFFFFF

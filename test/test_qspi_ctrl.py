@@ -166,7 +166,7 @@ async def start_write(dut, data):
         assert dut.spi_clk_out.value == 0
 
 async def reset(dut, latency=0):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 1
     await ClockCycles(dut.clk, 2)

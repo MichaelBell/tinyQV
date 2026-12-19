@@ -104,7 +104,7 @@ async def load_reg(dut, reg, value):
     await expect_load(dut, offset, value)
 
 async def start(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 1
     await ClockCycles(dut.clk, 1)
@@ -212,7 +212,7 @@ async def test_random_alu(dut):
 
         if False:
             for i in range(16):
-                reg_value = (await read_reg(dut, i)).signed_integer
+                reg_value = (await read_reg(dut, i)).to_signed()
                 if debug: print("Reg {} is {}".format(i, reg_value))
                 assert reg_value == reg[i]
 
@@ -236,7 +236,7 @@ async def test_random_alu(dut):
             #    assert await read_reg(dut, rd) == reg[rd] & 0xFFFFFFFF
 
         for i in range(16):
-            reg_value = (await read_reg(dut, i)).signed_integer
+            reg_value = (await read_reg(dut, i)).to_signed()
             if debug: print("Reg x{} = {} should be {}".format(i, reg_value, reg[i]))
             assert reg_value & 0xFFFFFFFF == reg[i] & 0xFFFFFFFF
 

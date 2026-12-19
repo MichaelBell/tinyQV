@@ -5,7 +5,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import Timer, ClockCycles
 
 async def test_op(alu, op):
-    clock = Clock(alu.clk, 4, units="ns")
+    clock = Clock(alu.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     alu.rstn.value = 0
     await ClockCycles(alu.clk, 2)
@@ -36,7 +36,7 @@ async def test_add(alu):
 
 @cocotb.test()
 async def test_slt(alu):
-    clock = Clock(alu.clk, 4, units="ns")
+    clock = Clock(alu.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     alu.rstn.value = 0
     await ClockCycles(alu.clk, 2)
@@ -107,7 +107,7 @@ async def test_slt(alu):
 
 @cocotb.test()
 async def test_sltu(alu):
-    clock = Clock(alu.clk, 4, units="ns")
+    clock = Clock(alu.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     alu.rstn.value = 0
     await ClockCycles(alu.clk, 2)
@@ -192,7 +192,7 @@ async def test_sub(alu):
 
 @cocotb.test()
 async def test_eq(alu):
-    clock = Clock(alu.clk, 4, units="ns")
+    clock = Clock(alu.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     alu.rstn.value = 0
     await ClockCycles(alu.clk, 2)

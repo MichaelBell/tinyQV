@@ -6,7 +6,7 @@ from cocotb.triggers import Timer, ClockCycles
 
 @cocotb.test()
 async def test_mcycle(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 10)
@@ -39,7 +39,7 @@ async def test_mcycle(dut):
 
 @cocotb.test()
 async def test_minstret(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 0
     await ClockCycles(dut.clk, 10)

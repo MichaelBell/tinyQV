@@ -139,7 +139,7 @@ async def setup_ram(dut, ram_a):
 
 @cocotb.test()
 async def test_setup(dut):
-    clock = Clock(dut.clk, 4, units="ns")
+    clock = Clock(dut.clk, 4, unit="ns")
     cocotb.start_soon(clock.start())
     dut.rstn.value = 1
     await ClockCycles(dut.clk, 2)

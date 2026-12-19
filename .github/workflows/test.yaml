@@ -21,7 +21,7 @@ jobs:
     - run: | 
         yosys --version
         nextpnr-ice40 --version
-        `cocotb-config --python-bin` -m pip install cocotb~=1.8.0
+        `cocotb-config --python-bin` -m pip install cocotb~=2.1.0
         `cocotb-config --python-bin` -m pip install riscv-model~=0.6.6
         cocotb-config --libpython
         cocotb-config --python-bin
