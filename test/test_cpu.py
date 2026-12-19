@@ -6,7 +6,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import Timer, ClockCycles
 
 from riscvmodel.insn import *
-from riscvmodel.regnames import x0, x1, x2, x3, x5
+from riscvmodel.regnames import x0, x1, x2, x3, x5, gp, a0, a1
 from riscvmodel import csrnames
 
 from core_instr import *
@@ -66,7 +66,7 @@ async def expect_branch(dut, addr, early=False):
     if not early:
         assert dut.instr_fetch_restart.value == 0
 
-    for i in range(24):
+    for _ in range(24):
         await ClockCycles(dut.clk, 1)
         if dut.instr_fetch_restart.value == 1:
             assert dut.instr_addr.value == addr >> 1
@@ -485,6 +485,39 @@ async def test_interrupt(dut):
     await send_instr(dut, InstructionCSRRS(x2, x0, csrnames.mip).encode())
     assert await read_reg(dut, x2, False) == 0
 
+    await load_reg(dut, a0, 0x10)
+    await load_reg(dut, a1, 0x11)
+
+    for i in range(32):
+        # Set timer to fire during multiword store
+        dut.time_pulse.value = 0
+        await send_instr(dut, InstructionMRET().encode())
+        await expect_branch(dut, 0x94 + i*4)
+
+        def encode_sw2(base_reg, reg, imm):
+            instr = InstructionSW(base_reg, reg, imm).encode()
+            return instr | (3 << 12)
+
+        async def delayed_fire_timer(dut, delay):
+            await ClockCycles(dut.clk, delay)
+            dut.time_pulse.value = 1
+
+        delay = cocotb.start_soon(delayed_fire_timer(dut, 4+i))
+
+        await send_instr(dut, encode_sw2(gp, a0, 0))
+        assert await expect_store(dut, 0x1000400, False) == 0x10
+        assert await expect_store(dut, 0x1000404, False) == 0x11
+        await delay
+
+        await expect_branch(dut, 0x8, True)
+        await send_instr(dut, InstructionCSRRS(x2, x0, csrnames.mcause).encode())
+        assert await read_reg(dut, x2, False) == 0x80000007
+
+        # Set mtime back to 0 which will clear the timer interrupt
+        await send_instr(dut, InstructionSW(x0, x0, -0x100).encode())
+        await send_instr(dut, InstructionNOP().encode())
+        await send_instr(dut, InstructionCSRRS(x2, x0, csrnames.mip).encode())
+        assert await read_reg(dut, x2, False) == 0
 
 @cocotb.test()
 async def test_context(dut):
