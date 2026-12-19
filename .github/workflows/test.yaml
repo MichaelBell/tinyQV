@@ -30,7 +30,7 @@ jobs:
       run: |
         cd test && make
         # make will return success even if the test fails, so check for failure in the results.xml
-        ! grep failure *results.xml
+        ! grep -E '<(failure|error)' *results.xml
 
     - name: run verification
       run: |
@@ -42,5 +42,5 @@ jobs:
       with:
         name: test-vcd
         path: |
-          test/*.vcd
+          test/*.fst
           test/*results.xml
